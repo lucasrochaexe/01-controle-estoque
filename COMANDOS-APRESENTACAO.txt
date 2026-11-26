@@ -1,0 +1,199 @@
+COMANDOS PARA DEMONSTRAÇÃO - CONTROLE DE ESTOQUE
+================================================
+
+Execute os comandos dentro da pasta do projeto:
+
+cd "Área de trabalho/Fundamentos de Computação em Nuvem/01-controle-estoque"
+
+Entra na pasta que contém o Dockerfile, o compose.yaml e a aplicação.
+
+
+1. CONSTRUIR E INICIAR A APLICAÇÃO
+-----------------------------------
+
+docker compose up -d --build
+
+Constrói a imagem personalizada do Node.js e inicia os containers da
+aplicação e do PostgreSQL em segundo plano.
+
+Neste ambiente, caso "docker compose" não esteja disponível, utilize:
+
+docker-compose up -d --build
+
+
+2. VERIFICAR OS SERVIÇOS
+------------------------
+
+docker compose ps
+
+Mostra os containers do projeto, seus estados e as portas publicadas.
+O container do banco deve aparecer como "healthy".
+
+Alternativa para este ambiente:
+
+docker-compose ps
+
+
+3. LISTAR AS IMAGENS DOCKER
+---------------------------
+
+docker images
+
+Lista as imagens disponíveis localmente, incluindo a imagem construída
+para a aplicação Node.js e a imagem do PostgreSQL.
+
+
+4. LISTAR OS CONTAINERS
+-----------------------
+
+docker ps
+
+Mostra os containers em execução, suas portas e seus nomes.
+
+
+5. LISTAR AS REDES DOCKER
+-------------------------
+
+docker network ls
+
+Lista as redes Docker existentes. Procure a rede criada pelo projeto,
+normalmente com o nome "01-controle-estoque_rede-estoque".
+
+
+6. INSPECIONAR A REDE
+---------------------
+
+docker network inspect 01-controle-estoque_rede-estoque
+
+Exibe os detalhes da rede e confirma que os containers da aplicação e
+do PostgreSQL estão conectados à mesma rede bridge.
+
+
+7. LISTAR OS VOLUMES
+--------------------
+
+docker volume ls
+
+Lista os volumes Docker. Procure o volume usado para armazenar os dados
+persistentes do PostgreSQL, normalmente "01-controle-estoque_dados-postgres".
+
+
+8. VISUALIZAR OS LOGS
+---------------------
+
+docker compose logs
+
+Exibe os logs dos serviços. É possível verificar a inicialização do
+PostgreSQL, a execução do init.sql e o início da aplicação Node.js.
+
+Para acompanhar os logs em tempo real:
+
+docker compose logs -f
+
+Pressione Ctrl+C para sair do modo de acompanhamento.
+
+
+9. TESTAR A APLICAÇÃO NO NAVEGADOR
+-----------------------------------
+
+Abra o endereço abaixo:
+
+http://localhost:3000
+
+Na interface, demonstre:
+
+- Cadastro de um produto novo;
+- Atualização da quantidade após uma venda;
+- Exclusão de um produto;
+- Consulta dos produtos cadastrados.
+
+
+10. TESTAR A SAÚDE DA API
+-------------------------
+
+curl http://localhost:3000/api/health
+
+Verifica se a aplicação está funcionando e conectada ao PostgreSQL.
+O resultado esperado é semelhante a:
+
+{"status":"ok","database":"conectado"}
+
+
+11. PARAR OS SERVIÇOS
+---------------------
+
+docker compose stop
+
+Para os containers sem removê-los e sem apagar os dados do volume.
+
+Alternativa para este ambiente:
+
+docker-compose stop
+
+
+12. INICIAR NOVAMENTE OS SERVIÇOS
+---------------------------------
+
+docker compose start
+
+Inicia novamente os containers que foram parados.
+
+Alternativa para este ambiente:
+
+docker-compose start
+
+
+13. DEMONSTRAR A PERSISTÊNCIA DOS DADOS
+----------------------------------------
+
+docker compose down
+
+Remove os containers e a rede do projeto, mas preserva o volume do
+PostgreSQL. Os dados cadastrados não devem ser apagados.
+
+Depois, recrie os serviços:
+
+docker compose up -d
+
+Abra novamente http://localhost:3000 e confirme que os registros
+cadastrados continuam disponíveis.
+
+Alternativa para este ambiente:
+
+docker-compose down
+docker-compose up -d
+
+IMPORTANTE: não utilize "docker compose down -v" durante este teste.
+O parâmetro "-v" remove os volumes e pode apagar os dados persistidos.
+
+
+14. COMANDO OPCIONAL PARA RECONSTRUIR TUDO
+------------------------------------------
+
+docker compose up -d --build --force-recreate
+
+Reconstrói a imagem e recria os containers. O volume do PostgreSQL
+continua preservado, desde que o comando "down -v" não seja utilizado.
+
+
+SEQUÊNCIA RESUMIDA PARA A APRESENTAÇÃO
+=======================================
+
+docker compose up -d --build
+docker compose ps
+docker images
+docker ps
+docker network ls
+docker network inspect 01-controle-estoque_rede-estoque
+docker volume ls
+docker compose logs
+curl http://localhost:3000/api/health
+
+Depois:
+
+1. Abrir http://localhost:3000;
+2. Cadastrar, atualizar e excluir um produto;
+3. Executar "docker compose down";
+4. Executar "docker compose up -d";
+5. Confirmar que os dados continuam disponíveis.
+

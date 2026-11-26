@@ -1,0 +1,47 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: controle-estoque-app
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: laboratorio
+      DB_USER: appuser
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-estoque_senha_local}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - rede-estoque
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: controle-estoque-db
+    environment:
+      POSTGRES_DB: laboratorio
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-estoque_senha_local}
+    volumes:
+      - dados-postgres:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appuser -d laboratorio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - rede-estoque
+    restart: unless-stopped
+
+networks:
+  rede-estoque:
+    driver: bridge
+
+volumes:
+  dados-postgres:
